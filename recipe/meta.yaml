@@ -34,11 +34,6 @@ requirements:
     - {{ compiler("fortran") }}
     - make                       # [linux]
     - cmake
-    - cross-python_{{ target_platform }}  # [build_platform != target_platform]
-    - python                              # [build_platform != target_platform]
-    - numpy                               # [build_platform != target_platform]
-    # openmpi's compiler wrappers are binaries, mpich's are scripts
-    - {{ mpi }}  # [build_platform != target_platform and mpi == "openmpi"]
   host:
     - {{ mpi }}  # [mpi != 'nompi']
     - libpython-static  # [py>=38]

@@ -12,23 +12,12 @@ else
    export ENABLE_MPI="ON"
 fi
 
-# let openmpi's (build platform) compiler wrappers use the host libraries
-if [[ "${CONDA_BUILD_CROSS_COMPILATION:-}" == "1" && "${mpi}" == "openmpi" ]]; then
-    export OPAL_PREFIX="${PREFIX}"
-fi
-
-
-# cross-python's numpy (host headers) is in BUILD_PREFIX, outside of
-# CMAKE_FIND_ROOT_PATH, so FindPython3 does not find it on its own
-# (conda-forge docs: "Finding NumPy in cross-compiled Python packages using CMake")
-NUMPY_INCLUDE_DIR="$(${PYTHON} -c 'import numpy; print(numpy.get_include())')"
 
 # configure with cmake
 cmake ${CMAKE_ARGS} \
       -DCMAKE_INSTALL_PREFIX=${PREFIX} \
       -DENABLE_PYTHON=ON \
       -DPYTHON_EXECUTABLE:FILEPATH=$(which ${PYTHON}) \
-      -DPython3_NumPy_INCLUDE_DIR:PATH=${NUMPY_INCLUDE_DIR} \
       -DENABLE_FORTRAN=ON \
       -DENABLE_MPI=$ENABLE_MPI \
       -DPYTHON_MODULE_INSTALL_PREFIX=${SP_DIR} \
@@ -56,12 +45,6 @@ fi
 
 # skip tests on macos
 if [[ "$OSTYPE" == "darwin"* ]]; then
-    export RUN_TESTS="OFF"
-fi
-
-# skip tests when cross-compiling: the target binaries (and the python
-# module) cannot run on the build platform
-if [[ "${CONDA_BUILD_CROSS_COMPILATION:-}" == "1" ]]; then
     export RUN_TESTS="OFF"
 fi
 
