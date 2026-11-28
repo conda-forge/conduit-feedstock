@@ -12,9 +12,15 @@ else
    export ENABLE_MPI="ON"
 fi
 
+# let openmpi's (build platform) compiler wrappers use the host libraries
+if [[ "${CONDA_BUILD_CROSS_COMPILATION:-}" == "1" && "${mpi}" == "openmpi" ]]; then
+    export OPAL_PREFIX="${PREFIX}"
+fi
+
 
 # configure with cmake
-cmake -DCMAKE_INSTALL_PREFIX=${PREFIX} \
+cmake ${CMAKE_ARGS} \
+      -DCMAKE_INSTALL_PREFIX=${PREFIX} \
       -DENABLE_PYTHON=ON \
       -DPYTHON_EXECUTABLE:FILEPATH=$(which ${PYTHON}) \
       -DENABLE_FORTRAN=ON \
@@ -44,6 +50,12 @@ fi
 
 # skip tests on macos
 if [[ "$OSTYPE" == "darwin"* ]]; then
+    export RUN_TESTS="OFF"
+fi
+
+# skip tests when cross-compiling: the target binaries (and the python
+# module) cannot run on the build platform
+if [[ "${CONDA_BUILD_CROSS_COMPILATION:-}" == "1" ]]; then
     export RUN_TESTS="OFF"
 fi
 
