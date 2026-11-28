@@ -18,11 +18,21 @@ if [[ "${CONDA_BUILD_CROSS_COMPILATION:-}" == "1" && "${mpi}" == "openmpi" ]]; t
 fi
 
 
+# cross-python's numpy (host headers) is in BUILD_PREFIX, outside of
+# CMAKE_FIND_ROOT_PATH, so FindPython3 does not find it on its own
+# (conda-forge docs: "Finding NumPy in cross-compiled Python packages using CMake")
+NUMPY_INCLUDE_DIR="$(${PYTHON} -c 'import numpy; print(numpy.get_include())')"
+
 # configure with cmake
+#   CMAKE_BUILD_TYPE: keep the build type of the existing packages (none, so
+#   conda's -O2 flags) instead of Release (-O3) from CMAKE_ARGS, which fails
+#   the Fortran test t_f_conduit_node_int (external data without TARGET)
 cmake ${CMAKE_ARGS} \
+      -DCMAKE_BUILD_TYPE= \
       -DCMAKE_INSTALL_PREFIX=${PREFIX} \
       -DENABLE_PYTHON=ON \
       -DPYTHON_EXECUTABLE:FILEPATH=$(which ${PYTHON}) \
+      -DPython3_NumPy_INCLUDE_DIR:PATH=${NUMPY_INCLUDE_DIR} \
       -DENABLE_FORTRAN=ON \
       -DENABLE_MPI=$ENABLE_MPI \
       -DPYTHON_MODULE_INSTALL_PREFIX=${SP_DIR} \
