@@ -24,11 +24,7 @@ fi
 NUMPY_INCLUDE_DIR="$(${PYTHON} -c 'import numpy; print(numpy.get_include())')"
 
 # configure with cmake
-#   CMAKE_BUILD_TYPE: keep the build type of the existing packages (none, so
-#   conda's -O2 flags) instead of Release (-O3) from CMAKE_ARGS, which fails
-#   the Fortran test t_f_conduit_node_int (external data without TARGET)
 cmake ${CMAKE_ARGS} \
-      -DCMAKE_BUILD_TYPE= \
       -DCMAKE_INSTALL_PREFIX=${PREFIX} \
       -DENABLE_PYTHON=ON \
       -DPYTHON_EXECUTABLE:FILEPATH=$(which ${PYTHON}) \

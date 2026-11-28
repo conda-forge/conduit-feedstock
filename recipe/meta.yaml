@@ -18,9 +18,12 @@ source:
     # backport of LLNL/conduit#1733: link HDF5's system libraries by name, not by
     # absolute paths into the build environment's sysroot
     - 0003-hdf5-system-libs-by-name.patch
+    # backport of LLNL/conduit#1743: `target` for the data of the Fortran
+    # set_external APIs, whose writes GCC 15 at -O3 dropped (t_f_conduit_node_int)
+    - 0004-fortran-target-external-data.patch
 
 build:
-  number: 0
+  number: 1
   skip: true  # [win and vc<14]
 
 requirements:
