@@ -25,7 +25,7 @@ cmake ${CMAKE_ARGS} \
       ../src
 
 # build, test, and install
-make
+make -j${CPU_COUNT}
 
 ###############################################
 # Run tests during build when on linux w/o mpi
