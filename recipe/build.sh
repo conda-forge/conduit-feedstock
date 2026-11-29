@@ -14,7 +14,8 @@ fi
 
 
 # configure with cmake
-cmake -DCMAKE_INSTALL_PREFIX=${PREFIX} \
+cmake ${CMAKE_ARGS} \
+      -DCMAKE_INSTALL_PREFIX=${PREFIX} \
       -DENABLE_PYTHON=ON \
       -DPYTHON_EXECUTABLE:FILEPATH=$(which ${PYTHON}) \
       -DENABLE_FORTRAN=ON \
@@ -24,7 +25,7 @@ cmake -DCMAKE_INSTALL_PREFIX=${PREFIX} \
       ../src
 
 # build, test, and install
-make
+make -j${CPU_COUNT}
 
 ###############################################
 # Run tests during build when on linux w/o mpi
